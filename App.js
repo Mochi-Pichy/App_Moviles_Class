@@ -1,165 +1,184 @@
 import { useState } from 'react';
-import {
-  StyleSheet,
-  Text,
-  View,
-  Button,
-  TextInput,
-  Alert
-} from 'react-native';
+import { StyleSheet, Text, View, TextInput, Button, Alert } from 'react-native';
 
 export default function App() {
-  const [pantallaActual, setPantallaActual] = useState('registro1');
+  // 1. ESTADO DE NAVEGACIÓN: Controla qué pantalla está viendo el usuario
+  const [pantallaActual, setPantallaActual] = useState('registro');
+
+  // 2. ESTADOS DEL FORMULARIO: Memoria para cada campo de texto
   const [nombre, setNombre] = useState('');
   const [correo, setCorreo] = useState('');
   const [telefono, setTelefono] = useState('');
   const [password, setPassword] = useState('');
 
-  const validarRegistro = () => {
+  // 3. FUNCIÓN DE VALIDACIÓN Y REGISTRO
+  const validarYRegistrar = () => {
+    // A) Validar campos vacíos
     if (!nombre.trim() || !correo.trim() || !telefono.trim() || !password.trim()) {
-      Alert.alert("Error", "Por favor, complete todos los campos.");
+      Alert.alert('Error', 'Todos los campos son obligatorios.');
       return;
     }
 
+    // B) Validar que el teléfono tenga EXACTAMENTE 10 dígitos
+    // Como maxLength={10} ya evita que sean más, aquí evitamos que sean menos.
     if (telefono.length !== 10) {
-      Alert.alert("Error", "El número de teléfono debe tener 10 dígitos.");
+      Alert.alert('Error', 'El número de teléfono debe tener exactamente 10 dígitos.');
       return;
     }
 
+    // C) Validar formato de correo (debe tener un @ y un punto)
     if (!correo.includes('@') || !correo.includes('.')) {
-      Alert.alert("Error", "Por favor, ingrese un correo electrónico válido.");
+      Alert.alert('Error', 'Ingresa un correo electrónico válido.');
       return;
     }
 
+    // D) Validar longitud de contraseña
     if (password.length < 6) {
-      Alert.alert("Error", "La contraseña debe tener al menos 6 caracteres.");
+      Alert.alert('Error', 'La contraseña debe tener al menos 6 caracteres.');
       return;
     }
 
+    // Si pasa todas las pruebas, lanzamos la alerta de Éxito
     Alert.alert(
-      'Registro exitoso',
-      `Hola ${nombre}, tu registro ha sido exitoso.`,
+      '¡Registro Exitoso!',
+      `Hola ${nombre}, tu cuenta ha sido creada.`,
       [
         {
           text: 'Continuar',
-          onPress: () => {
-            setPantallaActual('bienvenida');
-          }
+          // Al presionar el botón de la alerta, cambiamos de pantalla
+          onPress: () => setPantallaActual('bienvenida') 
         }
       ]
     );
   };
 
+  // 4. FUNCIÓN PARA REINICIAR LA APP
   const iniciarNuevoRegistro = () => {
     setNombre('');
     setCorreo('');
     setTelefono('');
     setPassword('');
-    setPantallaActual('registro1');
+    setPantallaActual('registro'); // Nos regresa a la pantalla inicial
   };
 
-  // PANTALLA DE WELCOME / BIENVENIDA
+  // ==========================================================
+  // PANTALLA 2: BIENVENIDA (Se muestra si el estado cambia)
+  // ==========================================================
   if (pantallaActual === 'bienvenida') {
     return (
       <View style={styles.contenedorCentrado}>
-        <Text style={styles.title}>Welcome, {nombre}!</Text>
-        <Text style={styles.subtitle}>Tu registro ha sido exitoso.</Text>
+        <Text style={styles.tituloPrincipal}>¡Bienvenido, {nombre}!</Text>
+        <Text style={styles.subtitulo}>Tu registro se completó correctamente.</Text>
         
-        <View style={styles.botonEspacio}>
-          <Button title="Agregar Nuevo" onPress={iniciarNuevoRegistro} color="#1b38bb" />
+        <View style={styles.botonEspaciado}>
+          <Button title="Nuevo Registro" onPress={iniciarNuevoRegistro} color="#28a745" />
         </View>
       </View>
     );
   }
 
-  // PANTALLA DE FORMULARIO DE REGISTRO
+  // ==========================================================
+  // PANTALLA 1: FORMULARIO DE REGISTRO (Pantalla por defecto)
+  // ==========================================================
   return (
     <View style={styles.contenedor}>
-      <Text style={styles.title}>Registrar Cuenta</Text>
+      <Text style={styles.tituloPrincipal}>Crear Cuenta</Text>
 
-      <Text style={styles.etiqueta}>Nombre Completo</Text>
-      <TextInput
+      {/* Campo: Nombre */}
+      <Text style={styles.etiqueta}>Nombre completo:</Text>
+      <TextInput 
         style={styles.input}
-        placeholder="Ana Cristina Badillo Castañon"
+        placeholder="Ej. Juan Pérez"
         value={nombre}
         onChangeText={setNombre}
       />
 
-      <Text style={styles.etiqueta}>Teléfono</Text>
-      <TextInput
+      {/* Campo: Teléfono (Abre el teclado numérico del celular) */}
+      <Text style={styles.etiqueta}>Teléfono celular:</Text>
+      <TextInput 
         style={styles.input}
-        placeholder="1234567890"
-        keyboardType="numeric"
+        placeholder="10 dígitos"
         value={telefono}
         onChangeText={setTelefono}
+        keyboardType="phone-pad"
+        maxLength={10} 
       />
 
-      <Text style={styles.etiqueta}>Correo Electrónico</Text>
-      <TextInput
+      {/* Campo: Correo (Abre el teclado optimizado para emails) */}
+      <Text style={styles.etiqueta}>Correo electrónico:</Text>
+      <TextInput 
         style={styles.input}
-        placeholder="ejemplo@correo.com"
-        keyboardType="email-address"
-        autoCapitalize="none"
+        placeholder="usuario@ejemplo.com"
         value={correo}
         onChangeText={setCorreo}
+        keyboardType="email-address"
+        autoCapitalize="none" // Evita que la primera letra sea mayúscula
       />
 
-      <Text style={styles.etiqueta}>Contraseña</Text>
-      <TextInput
+      {/* Campo: Contraseña (Oculta los caracteres) */}
+      <Text style={styles.etiqueta}>Contraseña:</Text>
+      <TextInput 
         style={styles.input}
-        placeholder="********"
-        secureTextEntry={true}
+        placeholder="Mínimo 6 caracteres"
         value={password}
         onChangeText={setPassword}
+        secureTextEntry={true} // Cambia las letras por puntitos
       />
 
-      <View style={styles.botonEspacio}>
-        <Button title="Registrar" onPress={validarRegistro} color="#1b38bb" />
+      {/* Botón de envío */}
+      <View style={styles.botonEspaciado}>
+        <Button title="Registrarme" onPress={validarYRegistrar} color="#005691" />
       </View>
     </View>
   );
 }
 
+// 5. ESTILOS BONITOS Y LIMPIOS
 const styles = StyleSheet.create({
   contenedor: {
     flex: 1,
-    justifyContent: 'center',
-    padding: 20,
-    backgroundColor: '#fff',
+    backgroundColor: '#f4f7f6', // Un fondo ligeramente gris/azulado para darle toque moderno
+    paddingTop: 70,
+    paddingHorizontal: 25,
   },
   contenedorCentrado: {
     flex: 1,
+    backgroundColor: '#ffffff',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 20,
-    backgroundColor: '#fff',
+    padding: 30,
   },
-  title: {
-    fontSize: 24,
+  tituloPrincipal: {
+    fontSize: 28,
     fontWeight: 'bold',
-    marginBottom: 20,
+    color: '#333333',
+    marginBottom: 30,
     textAlign: 'center',
   },
-  subtitle: {
+  subtitulo: {
     fontSize: 16,
-    color: '#666',
-    marginBottom: 20,
+    color: '#666666',
     textAlign: 'center',
+    marginBottom: 20,
   },
   etiqueta: {
     fontSize: 14,
     fontWeight: '600',
+    color: '#444444',
     marginBottom: 5,
-    color: '#333',
   },
   input: {
+    backgroundColor: '#ffffff',
     borderWidth: 1,
-    borderColor: '#ccc',
-    padding: 10,
+    borderColor: '#d1d1d1',
+    borderRadius: 8,
+    paddingHorizontal: 15,
+    height: 50,
     marginBottom: 15,
-    borderRadius: 6,
+    fontSize: 16,
   },
-  botonEspacio: {
+  botonEspaciado: {
     marginTop: 15,
   }
 });
+Mostrando codigo practica 3.txt.
